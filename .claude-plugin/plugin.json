@@ -8,5 +8,6 @@
   },
   "homepage": "https://github.com/stirlingbridge/machine-provisioning",
   "repository": "https://github.com/stirlingbridge/machine-provisioning",
+  "license": "AGPL-3.0",
   "keywords": ["cloud-init", "provisioning", "k3s", "kubernetes", "docker"]
 }
