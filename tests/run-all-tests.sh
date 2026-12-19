@@ -14,8 +14,8 @@
 #   run-all-tests.sh [--static-only] [<test> ...]
 #
 #   --static-only  Run only the checks that cost nothing.
-#   <test>         Name of a test to run (k3s, kata, combine, error, harden). The
-#                  default is all of them.
+#   <test>         Name of a test to run (k3s, kata, combine, error, harden,
+#                  lockdown). The default is all of them.
 #
 tests_dir=$( cd "$( dirname -- "${BASH_SOURCE[0]}" )" && pwd )
 
@@ -29,7 +29,7 @@ for arg in "$@"; do
   esac
 done
 if [ ${#requested[@]} -eq 0 ]; then
-  requested=(combine error harden k3s kata)
+  requested=(combine error harden k3s kata lockdown)
 fi
 
 failed=()

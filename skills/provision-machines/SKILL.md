@@ -58,6 +58,7 @@ Rules:
 | Container runtime | `docker.sh` or `podman.sh` | Install exactly one, not both |
 | Install the stack deploy tool | `stack.sh` | For hosts that will run `stack` deployments |
 | Single-node Kubernetes | `k3s-node.sh` | See below — this is the big one |
+| Keep the Kubernetes API off the internet | `k8s-port-lockdown.sh install --lock` | After `k3s-node.sh`. Unlock to deploy remotely: see below |
 | Distro packages | `packages.sh <pkg>...` | Args pass through to `apt install` |
 | Record the FQDN on the machine | `fqdn.sh` | Writes `$MACHINE_FQDN` to `/etc/machine/fqdn` |
 | Browser-based shell access | `web-shell.sh` | ttyd + Caddy + JWT auth; see `examples/web-shell/` |
@@ -113,6 +114,24 @@ Decision guidance:
 `$MACHINE_FQDN` (set by the machine utility when a `dns-zone` is configured) is
 automatically included in the Kubernetes API server certificate, which is what
 makes remote `kubectl`/stack access by hostname work later.
+
+## k8s-port-lockdown.sh: locking the Kubernetes API
+
+`k3s-node.sh` leaves the API server (6443) and kubelet (10250) reachable from
+anywhere. `k8s-port-lockdown.sh install --lock`, listed after it, blocks both
+from outside the machine; applications on 80 and 443 and ssh are unaffected.
+Suggest it for a production host.
+
+On a locked machine remote `kubectl` and `stack` **time out**. That is the lock,
+not a broken cluster. To deploy, run this first, on the machine over ssh:
+
+```
+sudo k8s-port-lockdown unlock --timeout 30m
+```
+
+It locks itself again after the timeout, and on any reboot. If the user deploys
+from a fixed address, `--allow <cidr>` at install time avoids the unlocking.
+Don't use `harden.sh` for this on a k3s host: it blocks 80 and 443 as well.
 
 ## What provisioning hands to the next stage
 
