@@ -45,6 +45,16 @@ Passing `--nginx-ingress` provisions the legacy Ingress API instead, using the n
 Passing `--kata` additionally installs [Kata Containers](https://katacontainers.io/), so that a pod can be run inside its own lightweight VM with its own kernel rather than sharing the host's. It is opt-in per workload: the installation (upstream's `kata-deploy` helm chart, which knows how to reconfigure k3s's containerd) creates a `kata` RuntimeClass, and only a pod whose spec sets `runtimeClassName: kata` gets a VM. Everything else — k3s's own system pods, traefik, cert-manager, and any workload that says nothing about a runtime class — keeps running as an ordinary container, and the cluster is otherwise indistinguishable from one provisioned without the option. A VM needs hardware virtualization, so on a cloud machine the provider must allow nested virtualization; the script checks that the host really can create a VM before it installs anything, and fails there if it cannot.
 
 The comment at the top of the script documents all of the script's options.
+### k8s-port-lockdown.sh
+Blocks access from other machines to the Kubernetes API server and kubelet ports (6443 and 10250) on a machine provisioned with `k3s-node.sh`, and unblocks it for as long as it takes to deploy something. Applications served on ports 80 and 443 are not affected, nor are ssh or the cluster's own pods.
+
+`k8s-port-lockdown.sh install --lock`, listed after `k3s-node.sh`, installs it as `/usr/local/sbin/k8s-port-lockdown` and locks the ports. Without `--lock` it is installed but the ports are left open. Add `--allow <cidr>` (which may be repeated) to always let in an address of your own. Then, on the machine:
+```
+sudo k8s-port-lockdown unlock --timeout 30m   # locks again by itself
+sudo k8s-port-lockdown lock
+sudo k8s-port-lockdown status
+```
+While the ports are locked, `kubectl` and `stack` can't reach the cluster from anywhere that isn't allowed, so unlock them before deploying. A reboot always locks the ports again. They are open while the machine is being provisioned, from when k3s starts until this script runs; if that matters, use the provider's cloud firewall too.
 ### packages.sh
 Installs the distro packages named in its arguments, which are passed through to `apt install`.
 ### podman.sh

@@ -23,6 +23,7 @@ provider support, which the machine repository's e2e suite already covers.
 | `run-k3s-test.sh` | 1 VM, ~20 min | `k3s-node.sh` (Gateway API by default, nginx ingress with `E2E_K3S_MODE=ingress`) |
 | `run-kata-test.sh` | 1 larger VM, ~35 min | `k3s-node.sh --kata`, including that a pod on the `kata` RuntimeClass really runs in a VM |
 | `run-harden-test.sh` | 1 VM, ~15 min | `harden.sh` and `docker.sh`, from outside the machine and again after a reboot |
+| `run-lockdown-test.sh` | 1 VM, ~25 min | `k8s-port-lockdown.sh` on a k3s machine, from outside it and from a pod, and again after a reboot |
 
 `web-shell.sh` is not yet covered: it needs a browser-side JWT to exercise
 properly.
@@ -46,7 +47,7 @@ So: commit and push before running a test. To test something else, set
 
 - [machine](https://github.com/stirlingbridge/machine) on the PATH
   (`uv tool install git+https://github.com/stirlingbridge/machine.git`)
-- `curl`, `git`, `jq`, `ssh`, and for the k3s and kata tests `kubectl`
+- `curl`, `git`, `jq`, `ssh`, and for the k3s, kata and lockdown tests `kubectl`
 - A DigitalOcean account with an API token, a registered SSH key **and the
   matching private key on this machine** (the tests ssh in to assert), a DNS
   zone hosted at DigitalOcean, and a project to assign the VMs to
@@ -72,7 +73,7 @@ The API token needs the same scopes as the machine utility's own e2e tests:
 | `E2E_SSH_KEY_FILE` | Path to the matching private key file |
 | `E2E_DO_DNS_ZONE` | DNS zone hosted at DigitalOcean (e.g. `do.example.com`) |
 | `E2E_PROJECT` | DigitalOcean project to assign the VMs to |
-| `E2E_LETSENCRYPT_EMAIL` | Let's Encrypt contact address (`run-k3s-test.sh` and `run-kata-test.sh` only) |
+| `E2E_LETSENCRYPT_EMAIL` | Let's Encrypt contact address (`run-k3s-test.sh`, `run-kata-test.sh` and `run-lockdown-test.sh` only) |
 
 The names follow the machine repository's `E2E_*` convention, with
 `E2E_SSH_KEY_FILE` added: those tests only drive the CLI, whereas these ssh
@@ -111,6 +112,7 @@ and `-amd` variants rather than the vendor-less basic sizes being retired:
 | k3s | `s-2vcpu-4gb-intel s-2vcpu-4gb-amd` |
 | kata | `s-4vcpu-8gb-intel` only: nested virtualization is untested on the AMD sizes |
 | harden | `s-1vcpu-2gb-intel s-1vcpu-2gb-amd` |
+| lockdown | `s-2vcpu-4gb-intel s-2vcpu-4gb-amd` |
 
 ## Running
 
